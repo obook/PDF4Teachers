@@ -24,6 +24,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
@@ -232,6 +233,7 @@ public class GradingAssistant {
             if(erase != null){
                 Label text = new Label(details.toString());
                 text.setWrapText(true);
+                text.setMinHeight(Region.USE_PREF_SIZE); // Otherwise the dialog may cut the text
                 alert.getDialogPane().setContent(new VBox(10, text, erase));
             }
             ButtonType run = alert.addDefaultButton(TR.tr("aiGrading.confirm.run"));

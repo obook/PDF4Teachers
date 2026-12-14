@@ -31,6 +31,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -98,6 +99,7 @@ public class GradeTab extends SideTab {
     private static VBox toValidateBanner(){
         Label text = new Label(TR.tr("aiGrading.validate.banner"));
         text.setWrapText(true);
+        text.setMinHeight(Region.USE_PREF_SIZE); // Otherwise the tree view below squeezes it to one truncated line
         Button validate = new Button(TR.tr("aiGrading.validate.button"));
         validate.setOnAction(e -> GradeValidation.validateOpenCopy());
         VBox banner = new VBox(5, text, validate);
