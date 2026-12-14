@@ -289,15 +289,16 @@ public class MainWindow extends Stage {
     }
     
     public void loadDimensions(){
-        
-        setMaximized(Main.syncUserData.mainWindowMaximized);
-        
+
         if(Main.syncUserData.mainWindowX != -1) setX(Main.syncUserData.mainWindowX);
         if(Main.syncUserData.mainWindowY != -1) setY(Main.syncUserData.mainWindowY);
         setWidth(Main.syncUserData.mainWindowWidth);
         setHeight(Main.syncUserData.mainWindowHeight);
-        
+
         preventStageOverflowScreen(this);
+
+        // Last: on Linux, setting the size or position after setMaximized(true) un-maximizes the window.
+        setMaximized(Main.syncUserData.mainWindowMaximized);
     }
     
     private boolean saveDimensionRunning;
@@ -307,11 +308,13 @@ public class MainWindow extends Stage {
         saveDimensionRunning = true;
         PlatformUtils.runLaterOnUIThread(1000, () -> {
             saveDimensionRunning = false;
+            Main.syncUserData.mainWindowMaximized = isMaximized();
+            // Keep the restored geometry: saving the maximized one would make un-maximizing do nothing.
+            if(isMaximized()) return;
             Main.syncUserData.mainWindowWidth = (long) getWidth();
             Main.syncUserData.mainWindowHeight = (long) getHeight();
             Main.syncUserData.mainWindowX = (long) getX();
             Main.syncUserData.mainWindowY = (long) getY();
-            Main.syncUserData.mainWindowMaximized = isMaximized();
         });
         
     }
