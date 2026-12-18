@@ -83,7 +83,7 @@ public class BatchGrading {
                 if(element instanceof TextElement text) texts.add(text.getText());
             }
         }
-        return ReferenceCopy.describe(GradingAssistant.scaleLines(leaves), grades, ReferenceCopy.remarks(texts, TR.tr("aiGrading.appreciationPrefix")));
+        return ReferenceCopy.describe(GradingAssistant.scaleLines(leaves), grades, ReferenceCopy.remarks(texts, TR.tr("aiGrading.appreciationPrefix"), TR.tr("aiGrading.notice")));
     }
 
     /** True if the copy has at least one grade filled (read from its edit file, without opening it). */

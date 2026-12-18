@@ -308,9 +308,20 @@ public class GradingAssistant {
                         TR.tr("aiGrading.appreciationPrefix") + response.appreciation(), Color.RED, defaultFont(), 60);
                 page.addElement(text, true, UType.ELEMENT);
             }
+            addNotice();
         });
         GradeValidation.markOpenCopy();
         MainWindow.showNotification(AlertIconType.INFORMATION, TR.tr("aiGrading.done", applied[0]), 8);
+    }
+
+    /** Tells, at the bottom of the first page, that an AI took part. A plain text: the teacher may move or delete it. */
+    private static void addNotice(){
+        PageRenderer page = MainWindow.mainScreen.document.getPage(0);
+        String notice = TR.tr("aiGrading.notice");
+        // Still there when the copy is graded again without erasing
+        if(page.getElements().stream().anyMatch(element -> element instanceof TextElement text && text.getText().equals(notice))) return;
+        page.addElement(new TextElement((int) (Element.GRID_WIDTH * 0.02), (int) (Element.GRID_HEIGHT * 0.98), 0, true,
+                notice, Color.GRAY, FontUtils.getFont("Open Sans", false, false, 8), 96), true, UType.ELEMENT);
     }
 
     private static javafx.scene.text.Font defaultFont(){

@@ -22,9 +22,9 @@ class ReferenceCopyTest {
     }
 
     @Test
-    void remarksLeaveOutTheAppreciation(){
+    void remarksLeaveOutTheAppreciationAndTheNotice(){
         // The appreciation often names the pupil: it must not reach the other copies
-        assertEquals(List.of("Unité oubliée"), ReferenceCopy.remarks(List.of("Appréciation : Bravo Léa", "Unité oubliée", "  "), "Appréciation : "));
+        assertEquals(List.of("Unité oubliée"), ReferenceCopy.remarks(List.of("Appréciation : Bravo Léa", "Unité oubliée", "  ", "Corrigé avec une IA"), "Appréciation : ", "Corrigé avec une IA"));
     }
 
     @Test
