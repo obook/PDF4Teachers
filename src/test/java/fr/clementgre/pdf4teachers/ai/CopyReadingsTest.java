@@ -17,11 +17,12 @@ class CopyReadingsTest {
     @Test
     void savesAndLoadsByPath(@TempDir Path dir) throws IOException {
         File f = dir.resolve("c.lecture").toFile();
-        CopyReadings.save(f, Map.of("Ex 1 > a", new Entry("x = 3\ny = 2", 1, 0.42, 0.55), "QCM", new Entry("1A 2C", -1, 0, 0)));
+        CopyReadings.save(f, Map.of("Ex 1 > a", new Entry("x = 3\ny = 2", 1, 0.42, 0.55, "Signe faux"), "QCM", new Entry("1A 2C", -1, 0, 0, "")));
         Entry a = CopyReadings.load(f).get("Ex 1 > a");
         assertEquals("x = 3\ny = 2", a.text());
         assertEquals(1, a.page());
         assertEquals(0.55, a.bottom(), 1e-9);
+        assertEquals("Signe faux", a.remark());
         assertEquals(-1, CopyReadings.load(f).get("QCM").page());
     }
 
@@ -33,10 +34,16 @@ class CopyReadingsTest {
     }
 
     @Test
+    void readsTheFilesWrittenBeforeTheRemarks(@TempDir Path dir) throws IOException {
+        Path old = Files.writeString(dir.resolve("o.lecture"), "Ex 1: {texte: x, page: 0, haut: 0.1, bas: 0.2}");
+        assertEquals("", CopyReadings.load(old.toFile()).get("Ex 1").remark());
+    }
+
+    @Test
     void saveOverwrites(@TempDir Path dir) throws IOException {
         File f = dir.resolve("c.lecture").toFile();
-        CopyReadings.save(f, Map.of("a", new Entry("1", 0, 0.1, 0.2)));
-        CopyReadings.save(f, Map.of("b", new Entry("2", 0, 0.1, 0.2)));
+        CopyReadings.save(f, Map.of("a", new Entry("1", 0, 0.1, 0.2, "")));
+        CopyReadings.save(f, Map.of("b", new Entry("2", 0, 0.1, 0.2, "")));
         assertEquals(java.util.Set.of("b"), CopyReadings.load(f).keySet());
     }
 

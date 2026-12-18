@@ -8,9 +8,9 @@ import java.util.Map;
 /** The copy the teacher validated, as text for the prompt of the next copies. */
 public class ReferenceCopy {
 
-    /** The texts worth sending: not blank, and not the appreciation, which often names the pupil. */
-    public static List<String> remarks(List<String> texts, String appreciationPrefix){
-        return texts.stream().filter(text -> !text.isBlank() && !text.startsWith(appreciationPrefix)).toList();
+    /** The texts worth sending: not blank, not the AI notice, and not the appreciation, which often names the pupil. */
+    public static List<String> remarks(List<String> texts, String appreciationPrefix, String notice){
+        return texts.stream().filter(text -> !text.isBlank() && !text.equals(notice) && !text.startsWith(appreciationPrefix)).toList();
     }
 
     /** One line per grade scale line, then the texts of the copy. Empty if nothing is graded. */

@@ -62,8 +62,10 @@ public class GradingAssistant {
         }
         if(!askWithAnswerKey(TR.tr("aiGrading.confirm.header"), replaced, TR.tr("aiGrading.confirm.sentTo", Main.settings.aiUrl.getValue()), true, erase)) return;
         boolean eraseFirst = erase != null && erase.isSelected();
-        gradeOpenCopy(TR.tr("aiGrading.loading"), "", eraseFirst, () -> {},
-                message -> new ErrorAlert(TR.tr("aiGrading.error.header"), message, false).showAndWait(), () -> {});
+        TokenCount tokens = new TokenCount();
+        gradeOpenCopy(TR.tr("aiGrading.loading"), "", eraseFirst, tokens,
+                summary -> MainWindow.showNotificationNow(AlertIconType.INFORMATION, summary, -1), // Stays until closed: time to read the tokens
+                message -> new ErrorAlert(TR.tr("aiGrading.error.header"), withTokens(message, tokens), false).showAndWait(), () -> {});
     }
 
     /** Grade scale lines without sub grades, of the open copy. */
@@ -83,17 +85,17 @@ public class GradingAssistant {
         return lines;
     }
 
-    /** Asks the model for the open copy and applies its answer, without any dialog. reference: a ReferenceCopy text, may be blank. */
-    static void gradeOpenCopy(String loadingText, String reference, boolean eraseFirst, Runnable onApplied, Consumer<String> onError, Runnable onCancel){
+    /** Asks the model for the open copy and applies its answer, without any dialog. reference: a ReferenceCopy text, may be blank. tokens: gets the tokens used. onApplied: gets a summary for the teacher. */
+    static void gradeOpenCopy(String loadingText, String reference, boolean eraseFirst, TokenCount tokens, Consumer<String> onApplied, Consumer<String> onError, Runnable onCancel){
         List<GradeTreeItem> leaves = leaves();
         List<ScaleLine> lines = scaleLines(leaves);
         Map<Integer, Double> totals = new HashMap<>();
         for(ScaleLine line : lines) totals.put(line.id(), line.total());
         File answerKey = new File(MainWindow.userData.aiAnswerKeyPath);
         File copy = MainWindow.mainScreen.document.getFile();
-        AlbertClient client = newClient(Main.settings.aiModel.getValue());
+        AlbertClient client = newClient(Main.settings.aiModel.getValue(), tokens);
         String readModel = Main.settings.aiReadModel.getValue().strip();
-        AlbertClient reader = readModel.isEmpty() ? null : newClient(readModel);
+        AlbertClient reader = readModel.isEmpty() ? null : newClient(readModel, tokens);
         BackgroundCall.run(loadingText, (cancelled, status) -> {
             showQuotaWaits(client, status);
             String key = PdfMaterial.answerKeyText(answerKey);
@@ -117,9 +119,9 @@ public class GradingAssistant {
                     GradingPrompt.textUser(lines, key, reading.transcript(lines), instructions, reference), List.of());
             return new Graded(GradingResponse.parse(answer, totals, 0).withPositions(reading.positions()), reading);
         }, graded -> {
-            apply(leaves, graded.response(), eraseFirst);
-            saveReading(copy, leaves, graded.reading());
-            onApplied.run();
+            int applied = apply(leaves, graded.response(), eraseFirst);
+            saveReading(copy, leaves, graded.reading(), graded.response().remarks());
+            onApplied.accept(withTokens(TR.tr("aiGrading.done", applied), tokens));
         }, onError, onCancel);
     }
 
@@ -127,15 +129,16 @@ public class GradingAssistant {
     private record Graded(GradingResponse response, CopyReading reading){}
 
     /** The grades are already applied: a failure here is only logged. */
-    private static void saveReading(File copy, List<GradeTreeItem> leaves, CopyReading reading){
+    private static void saveReading(File copy, List<GradeTreeItem> leaves, CopyReading reading, Map<Integer, String> remarks){
         Map<String, CopyReadings.Entry> byPath = new HashMap<>();
         Set<Integer> ids = new HashSet<>(reading.texts().keySet());
         ids.addAll(reading.positions().keySet());
+        ids.addAll(remarks.keySet());
         for(int id : ids){
-            String text = reading.texts().getOrDefault(id, "");
+            String text = reading.texts().getOrDefault(id, ""), remark = remarks.getOrDefault(id, "");
             GradingResponse.Position position = reading.positions().get(id);
-            byPath.put(pathOf(leaves.get(id).getCore()), position == null ? new CopyReadings.Entry(text, -1, 0, 0)
-                    : new CopyReadings.Entry(text, position.page(), position.y(), Double.isNaN(position.bottom()) ? position.y() + 0.05 : Math.max(position.y(), position.bottom())));
+            byPath.put(pathOf(leaves.get(id).getCore()), position == null ? new CopyReadings.Entry(text, -1, 0, 0, remark)
+                    : new CopyReadings.Entry(text, position.page(), position.y(), Double.isNaN(position.bottom()) ? position.y() + 0.05 : Math.max(position.y(), position.bottom()), remark));
         }
         try{
             CopyReadings.save(CopyReadings.fileFor(copy), byPath);
@@ -156,7 +159,8 @@ public class GradingAssistant {
     private static void offerScaleFromAnswerKey(){
         if(!askWithAnswerKey(TR.tr("aiGrading.scale.offer.header"), null, TR.tr("aiGrading.scale.sentTo", Main.settings.aiUrl.getValue()), false, null)) return;
         File answerKey = new File(MainWindow.userData.aiAnswerKeyPath);
-        AlbertClient client = newClient(Main.settings.aiModel.getValue());
+        TokenCount tokens = new TokenCount();
+        AlbertClient client = newClient(Main.settings.aiModel.getValue(), tokens);
         BackgroundCall.run(TR.tr("aiGrading.scale.loading"), (cancelled, status) -> {
                     showQuotaWaits(client, status);
                     return GradeScaleProposal.parse(client.complete(GradeScaleProposal.system(), PdfMaterial.answerKeyText(answerKey), List.of()));
@@ -167,7 +171,7 @@ public class GradingAssistant {
                 details.append("\n\n").append(TR.tr("aiGrading.scale.warning.sum", mismatch.name(),
                         GradeScaleProposal.format(mismatch.declared()), GradeScaleProposal.format(mismatch.sum())));
             }
-            CustomAlert preview = new CustomAlert(Alert.AlertType.CONFIRMATION, TR.tr("aiGrading.title"), TR.tr("aiGrading.scale.preview.header"), details.toString());
+            CustomAlert preview = new CustomAlert(Alert.AlertType.CONFIRMATION, TR.tr("aiGrading.title"), TR.tr("aiGrading.scale.preview.header"), withTokens(details.toString(), tokens));
             ButtonType create = preview.addDefaultButton(TR.tr("aiGrading.scale.preview.create"));
             preview.addCancelButton(ButtonPosition.CLOSE);
             if(preview.getShowAndWait() != create) return;
@@ -200,11 +204,19 @@ public class GradingAssistant {
                 LocalTime.now().plus(wait).format(DateTimeFormatter.ofPattern("HH:mm:ss")), String.valueOf(retry), String.valueOf(retries))));
     }
 
-    private static AlbertClient newClient(String model){
+    /** text, then the tokens used on their own line, if any. */
+    static String withTokens(String text, TokenCount tokens){
+        String used = tokens.describe();
+        return used.isEmpty() ? text : text + "\n\n" + used;
+    }
+
+    private static AlbertClient newClient(String model, TokenCount tokens){
         // The environment variable wins over the stored key
         String key = System.getenv("PDF4TEACHERS_AI_KEY");
         if(key == null || key.isBlank()) key = ((SecretSetting) Main.settings.aiKey).getSecret();
-        return new AlbertClient(Main.settings.aiUrl.getValue(), model, key);
+        AlbertClient client = new AlbertClient(Main.settings.aiUrl.getValue(), model, key);
+        client.setTokenCount(tokens);
+        return client;
     }
 
     static String pathOf(GradeElement core){
@@ -281,7 +293,8 @@ public class GradingAssistant {
         return false;
     }
 
-    private static void apply(List<GradeTreeItem> leaves, GradingResponse response, boolean eraseFirst){
+    /** Returns the number of grades set. */
+    private static int apply(List<GradeTreeItem> leaves, GradingResponse response, boolean eraseFirst){
         int[] applied = {0};
         UndoGroup.run(MainWindow.mainScreen.getUndoEngine(), () -> {
             if(eraseFirst) erasePreviousGrading(leaves);
@@ -308,9 +321,22 @@ public class GradingAssistant {
                         TR.tr("aiGrading.appreciationPrefix") + response.appreciation(), Color.RED, defaultFont(), 60);
                 page.addElement(text, true, UType.ELEMENT);
             }
+            addNotice();
         });
         GradeValidation.markOpenCopy();
-        MainWindow.showNotification(AlertIconType.INFORMATION, TR.tr("aiGrading.done", applied[0]), 8);
+        return applied[0];
+    }
+
+    /** Tells, at the bottom of the first page, that an AI took part. A plain text: the teacher may move or delete it. */
+    private static void addNotice(){
+        PageRenderer page = MainWindow.mainScreen.document.getPage(0);
+        String notice = TR.tr("aiGrading.notice");
+        // Still there when the copy is graded again without erasing
+        if(page.getElements().stream().anyMatch(element -> element instanceof TextElement text && text.getText().equals(notice))) return;
+        int size = 8;
+        int y = (int) (Element.GRID_HEIGHT * 0.99) - page.toGridY(size * 1.5); // A line takes more of a landscape page
+        page.addElement(new TextElement((int) (Element.GRID_WIDTH * 0.02), y, 0, true,
+                notice, Color.GRAY, FontUtils.getFont("Open Sans", false, false, size), 96), true, UType.ELEMENT);
     }
 
     private static javafx.scene.text.Font defaultFont(){

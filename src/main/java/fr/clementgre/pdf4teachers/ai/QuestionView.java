@@ -11,6 +11,7 @@ import javafx.beans.InvalidationListener;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -54,7 +55,13 @@ public class QuestionView extends BorderPane {
             }
         });
         lines.setOnHidden(e -> requestFocus()); // the arrows go back to the view, not to the list
-        HBox top = new HBox(20, lines, copyName, rank);
+        Button consistency = new Button(TR.tr("aiGrading.consistency.button"));
+        consistency.setFocusTraversable(false);
+        consistency.setOnAction(e -> {
+            GradingConsistency.show();
+            requestFocus(); // the arrows stay with the view
+        });
+        HBox top = new HBox(20, lines, copyName, rank, consistency);
         top.setAlignment(Pos.CENTER_LEFT);
         top.setPadding(new Insets(10));
 
