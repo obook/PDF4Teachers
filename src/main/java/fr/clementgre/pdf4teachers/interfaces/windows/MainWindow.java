@@ -34,6 +34,7 @@ import fr.clementgre.pdf4teachers.utils.panes.PaneUtils;
 import fr.clementgre.pdf4teachers.utils.style.Style;
 import fr.clementgre.pdf4teachers.utils.style.StyleManager;
 import javafx.application.Platform;
+import javafx.beans.InvalidationListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -145,6 +146,7 @@ public class MainWindow extends Stage {
         heightProperty().addListener((observable, oldValue, newValue) -> saveDimensions());
         xProperty().addListener((observable, oldValue, newValue) -> saveDimensions());
         yProperty().addListener((observable, oldValue, newValue) -> saveDimensions());
+        if(PlatformUtils.isLinux()) keepMaximizedUnderDialogs();
 
         //      TRANSLATIONS
 
@@ -301,6 +303,25 @@ public class MainWindow extends Stage {
         setMaximized(Main.syncUserData.mainWindowMaximized);
     }
     
+    /**
+     * On Linux, JavaFX before 24 freezes the window at its last size set while a modal dialog is open,
+     * which shrinks a maximized window. So the maximized size is set too, then the restored one.
+     */
+    private void keepMaximizedUnderDialogs(){
+        InvalidationListener setMaximizedSize = o -> Platform.runLater(() -> {
+            if(!isMaximized()) return;
+            setWidth(getWidth());
+            setHeight(getHeight());
+        });
+        widthProperty().addListener(setMaximizedSize);
+        heightProperty().addListener(setMaximizedSize);
+        maximizedProperty().addListener((observable, oldValue, maximized) -> {
+            if(maximized) return;
+            setWidth(Main.syncUserData.mainWindowWidth);
+            setHeight(Main.syncUserData.mainWindowHeight);
+        });
+    }
+
     private boolean saveDimensionRunning;
     public void saveDimensions(){
         if(saveDimensionRunning) return;
