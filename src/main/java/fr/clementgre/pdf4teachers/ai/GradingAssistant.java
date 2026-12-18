@@ -63,7 +63,8 @@ public class GradingAssistant {
         if(!askWithAnswerKey(TR.tr("aiGrading.confirm.header"), replaced, TR.tr("aiGrading.confirm.sentTo", Main.settings.aiUrl.getValue()), true, erase)) return;
         boolean eraseFirst = erase != null && erase.isSelected();
         TokenCount tokens = new TokenCount();
-        gradeOpenCopy(TR.tr("aiGrading.loading"), "", eraseFirst, tokens, () -> {},
+        gradeOpenCopy(TR.tr("aiGrading.loading"), "", eraseFirst, tokens,
+                summary -> MainWindow.showNotificationNow(AlertIconType.INFORMATION, summary, -1), // Stays until closed: time to read the tokens
                 message -> new ErrorAlert(TR.tr("aiGrading.error.header"), withTokens(message, tokens), false).showAndWait(), () -> {});
     }
 
@@ -84,8 +85,8 @@ public class GradingAssistant {
         return lines;
     }
 
-    /** Asks the model for the open copy and applies its answer, without any dialog. reference: a ReferenceCopy text, may be blank. tokens: gets the tokens used. */
-    static void gradeOpenCopy(String loadingText, String reference, boolean eraseFirst, TokenCount tokens, Runnable onApplied, Consumer<String> onError, Runnable onCancel){
+    /** Asks the model for the open copy and applies its answer, without any dialog. reference: a ReferenceCopy text, may be blank. tokens: gets the tokens used. onApplied: gets a summary for the teacher. */
+    static void gradeOpenCopy(String loadingText, String reference, boolean eraseFirst, TokenCount tokens, Consumer<String> onApplied, Consumer<String> onError, Runnable onCancel){
         List<GradeTreeItem> leaves = leaves();
         List<ScaleLine> lines = scaleLines(leaves);
         Map<Integer, Double> totals = new HashMap<>();
@@ -118,9 +119,9 @@ public class GradingAssistant {
                     GradingPrompt.textUser(lines, key, reading.transcript(lines), instructions, reference), List.of());
             return new Graded(GradingResponse.parse(answer, totals, 0).withPositions(reading.positions()), reading);
         }, graded -> {
-            apply(leaves, graded.response(), eraseFirst, tokens);
+            int applied = apply(leaves, graded.response(), eraseFirst);
             saveReading(copy, leaves, graded.reading(), graded.response().remarks());
-            onApplied.run();
+            onApplied.accept(withTokens(TR.tr("aiGrading.done", applied), tokens));
         }, onError, onCancel);
     }
 
@@ -292,7 +293,8 @@ public class GradingAssistant {
         return false;
     }
 
-    private static void apply(List<GradeTreeItem> leaves, GradingResponse response, boolean eraseFirst, TokenCount tokens){
+    /** Returns the number of grades set. */
+    private static int apply(List<GradeTreeItem> leaves, GradingResponse response, boolean eraseFirst){
         int[] applied = {0};
         UndoGroup.run(MainWindow.mainScreen.getUndoEngine(), () -> {
             if(eraseFirst) erasePreviousGrading(leaves);
@@ -322,7 +324,7 @@ public class GradingAssistant {
             addNotice();
         });
         GradeValidation.markOpenCopy();
-        MainWindow.showNotification(AlertIconType.INFORMATION, withTokens(TR.tr("aiGrading.done", applied[0]), tokens), 8);
+        return applied[0];
     }
 
     /** Tells, at the bottom of the first page, that an AI took part. A plain text: the teacher may move or delete it. */
@@ -331,8 +333,10 @@ public class GradingAssistant {
         String notice = TR.tr("aiGrading.notice");
         // Still there when the copy is graded again without erasing
         if(page.getElements().stream().anyMatch(element -> element instanceof TextElement text && text.getText().equals(notice))) return;
-        page.addElement(new TextElement((int) (Element.GRID_WIDTH * 0.02), (int) (Element.GRID_HEIGHT * 0.98), 0, true,
-                notice, Color.GRAY, FontUtils.getFont("Open Sans", false, false, 8), 96), true, UType.ELEMENT);
+        int size = 8;
+        int y = (int) (Element.GRID_HEIGHT * 0.99) - page.toGridY(size * 1.5); // A line takes more of a landscape page
+        page.addElement(new TextElement((int) (Element.GRID_WIDTH * 0.02), y, 0, true,
+                notice, Color.GRAY, FontUtils.getFont("Open Sans", false, false, size), 96), true, UType.ELEMENT);
     }
 
     private static javafx.scene.text.Font defaultFont(){

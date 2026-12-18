@@ -9,6 +9,7 @@ import fr.clementgre.pdf4teachers.interfaces.windows.MainWindow;
 import fr.clementgre.pdf4teachers.interfaces.windows.language.TR;
 import fr.clementgre.pdf4teachers.panel.sidebar.grades.GradeCopyGradeScaleDialog;
 import fr.clementgre.pdf4teachers.panel.sidebar.grades.GradeTreeItem;
+import fr.clementgre.pdf4teachers.utils.dialogs.AlertIconType;
 import fr.clementgre.pdf4teachers.utils.dialogs.alerts.OKAlert;
 import fr.clementgre.pdf4teachers.utils.dialogs.alerts.WrongAlert;
 import javafx.application.Platform;
@@ -117,7 +118,8 @@ public class BatchGrading {
             TokenCount copyTokens = new TokenCount();
             tokens.add(copyTokens);
             GradingAssistant.gradeOpenCopy(TR.tr("aiGrading.batch.loading", String.valueOf(index + 1), String.valueOf(targets.size()), file.getName()), referenceText, false, copyTokens,
-                    () -> {
+                    summary -> {
+                        MainWindow.showNotification(AlertIconType.INFORMATION, summary, 8);
                         done++;
                         next(index + 1);
                     },
