@@ -119,7 +119,7 @@ public class GradingAssistant {
             return new Graded(GradingResponse.parse(answer, totals, 0).withPositions(reading.positions()), reading);
         }, graded -> {
             apply(leaves, graded.response(), eraseFirst, tokens);
-            saveReading(copy, leaves, graded.reading());
+            saveReading(copy, leaves, graded.reading(), graded.response().remarks());
             onApplied.run();
         }, onError, onCancel);
     }
@@ -128,15 +128,16 @@ public class GradingAssistant {
     private record Graded(GradingResponse response, CopyReading reading){}
 
     /** The grades are already applied: a failure here is only logged. */
-    private static void saveReading(File copy, List<GradeTreeItem> leaves, CopyReading reading){
+    private static void saveReading(File copy, List<GradeTreeItem> leaves, CopyReading reading, Map<Integer, String> remarks){
         Map<String, CopyReadings.Entry> byPath = new HashMap<>();
         Set<Integer> ids = new HashSet<>(reading.texts().keySet());
         ids.addAll(reading.positions().keySet());
+        ids.addAll(remarks.keySet());
         for(int id : ids){
-            String text = reading.texts().getOrDefault(id, "");
+            String text = reading.texts().getOrDefault(id, ""), remark = remarks.getOrDefault(id, "");
             GradingResponse.Position position = reading.positions().get(id);
-            byPath.put(pathOf(leaves.get(id).getCore()), position == null ? new CopyReadings.Entry(text, -1, 0, 0)
-                    : new CopyReadings.Entry(text, position.page(), position.y(), Double.isNaN(position.bottom()) ? position.y() + 0.05 : Math.max(position.y(), position.bottom())));
+            byPath.put(pathOf(leaves.get(id).getCore()), position == null ? new CopyReadings.Entry(text, -1, 0, 0, remark)
+                    : new CopyReadings.Entry(text, position.page(), position.y(), Double.isNaN(position.bottom()) ? position.y() + 0.05 : Math.max(position.y(), position.bottom()), remark));
         }
         try{
             CopyReadings.save(CopyReadings.fileFor(copy), byPath);

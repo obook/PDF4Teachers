@@ -17,8 +17,8 @@ import java.util.TreeMap;
 /** What was read on a copy, by grade scale line path, kept in a file next to the copy's edit file. */
 public final class CopyReadings {
 
-    /** page is -1 when the position is unknown; top and bottom are fractions of the page height. */
-    public record Entry(String text, int page, double top, double bottom) {}
+    /** page is -1 when the position is unknown; top and bottom are fractions of the page height; remark is the AI's. */
+    public record Entry(String text, int page, double top, double bottom, String remark) {}
 
     private CopyReadings(){}
 
@@ -34,6 +34,7 @@ public final class CopyReadings {
             item.put("page", e.page());
             item.put("haut", e.top());
             item.put("bas", e.bottom());
+            item.put("remarque", e.remark());
             data.put(path, item);
         });
         DumperOptions options = new DumperOptions();
@@ -51,7 +52,8 @@ public final class CopyReadings {
             for(Map.Entry<?, ?> item : map.entrySet()){
                 if(!(item.getValue() instanceof Map<?, ?> v)) continue;
                 result.put(String.valueOf(item.getKey()), new Entry(String.valueOf(v.get("texte")),
-                        ((Number) v.get("page")).intValue(), ((Number) v.get("haut")).doubleValue(), ((Number) v.get("bas")).doubleValue()));
+                        ((Number) v.get("page")).intValue(), ((Number) v.get("haut")).doubleValue(), ((Number) v.get("bas")).doubleValue(),
+                        v.get("remarque") == null ? "" : v.get("remarque").toString())); // Absent from the files of 1.4.4-edu.3
             }
         }catch(IOException | RuntimeException e){
             result.clear();
