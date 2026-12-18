@@ -17,7 +17,7 @@ class AlbertClientTest {
         int[] calls = {0};
         server.createContext("/v1/chat/completions", exchange -> {
             boolean refuse = calls[0]++ == 0;
-            byte[] body = (refuse ? "{}" : "{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}").getBytes();
+            byte[] body = (refuse ? "{}" : "{\"choices\":[{\"message\":{\"content\":\"ok\"}}],\"usage\":{\"prompt_tokens\":7,\"completion_tokens\":2}}").getBytes();
             if(refuse) exchange.getResponseHeaders().add("Retry-After", "1");
             exchange.sendResponseHeaders(refuse ? 429 : 200, body.length);
             exchange.getResponseBody().write(body);
@@ -26,10 +26,13 @@ class AlbertClientTest {
         server.start();
         try{
             AlbertClient client = new AlbertClient("http://127.0.0.1:" + server.getAddress().getPort() + "/v1", "m", "");
+            TokenCount tokens = new TokenCount();
+            client.setTokenCount(tokens);
             List<String> waits = new java.util.ArrayList<>();
             client.setOnRateLimit((wait, retry, retries) -> waits.add(wait.toSeconds() + " " + retry + "/" + retries));
             assertEquals("ok", client.complete("s", "u", List.of()));
             assertEquals(List.of("1 1/3"), waits);
+            assertEquals(9, tokens.sent() + tokens.produced());
         }finally{
             server.stop(0);
         }

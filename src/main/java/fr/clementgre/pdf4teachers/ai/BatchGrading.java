@@ -26,6 +26,7 @@ public class BatchGrading {
     private final String referenceText;
     private final List<File> targets;
     private final List<String> failures = new ArrayList<>();
+    private final List<TokenCount> tokens = new ArrayList<>(); // one per copy, failed ones included
     private int done;
 
     private BatchGrading(File reference, String referenceText, List<File> targets){
@@ -113,7 +114,9 @@ public class BatchGrading {
                 next(index + 1);
                 return;
             }
-            GradingAssistant.gradeOpenCopy(TR.tr("aiGrading.batch.loading", String.valueOf(index + 1), String.valueOf(targets.size()), file.getName()), referenceText, false,
+            TokenCount copyTokens = new TokenCount();
+            tokens.add(copyTokens);
+            GradingAssistant.gradeOpenCopy(TR.tr("aiGrading.batch.loading", String.valueOf(index + 1), String.valueOf(targets.size()), file.getName()), referenceText, false, copyTokens,
                     () -> {
                         done++;
                         next(index + 1);
@@ -130,7 +133,10 @@ public class BatchGrading {
         if(MainWindow.mainScreen.hasDocument(false)) MainWindow.mainScreen.document.edition.save(false);
         MainWindow.filesTab.refresh();
         MainWindow.mainScreen.openFile(reference);
-        String details = failures.isEmpty() ? null : TR.tr("aiGrading.batch.failed") + "\n" + String.join("\n", failures);
-        new OKAlert(TR.tr("aiGrading.title"), TR.tr("aiGrading.batch.done", done, targets.size()), details).show();
+        TokenCount total = new TokenCount();
+        tokens.forEach(total::add);
+        String details = failures.isEmpty() ? "" : TR.tr("aiGrading.batch.failed") + "\n" + String.join("\n", failures);
+        details = GradingAssistant.withTokens(details, total).strip();
+        new OKAlert(TR.tr("aiGrading.title"), TR.tr("aiGrading.batch.done", done, targets.size()), details.isEmpty() ? null : details).show();
     }
 }

@@ -49,11 +49,19 @@ public class AlbertClient {
         onRateLimit = listener;
     }
 
+    private TokenCount tokens = new TokenCount();
+
+    /** Adds the tokens of the next calls to this count. */
+    void setTokenCount(TokenCount tokens){
+        this.tokens = tokens;
+    }
+
     public String complete(String system, String user, List<byte[]> jpegPages) throws IOException, InterruptedException {
         HttpRequest request = request(buildBody(model, system, user, jpegPages));
         try(HttpClient client = HttpClient.newHttpClient()){
             for(int retry = 0; ; retry++){
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if(response.statusCode() == 200) tokens.addFrom(response.body());
                 if(response.statusCode() != 429 || retry == RATE_LIMIT_RETRIES) return extractContent(response.statusCode(), response.body());
                 Duration wait = retryDelay(response.headers().firstValue("Retry-After").orElse(null));
                 onRateLimit.waiting(wait, retry + 1, RATE_LIMIT_RETRIES);
