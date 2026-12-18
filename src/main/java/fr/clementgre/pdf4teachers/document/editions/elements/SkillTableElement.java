@@ -89,7 +89,8 @@ public class SkillTableElement extends GraphicElement{
             
             checkLocation(getPage().fromGridX(realX), getPage().fromGridY(realY), getPage().fromGridX(Math.max(6000, realWidth)), 0, false);
             
-            if(getPage() != MainWindow.mainScreen.document.getFirstTopVisiblePage()){
+            // Loading a copy without skills also comes here: it must not lose its scroll position
+            if(assessment != null && getPage() != MainWindow.mainScreen.document.getFirstTopVisiblePage()){
                 MainWindow.mainScreen.zoomOperator.scrollToPage(getPage());
             }
             
