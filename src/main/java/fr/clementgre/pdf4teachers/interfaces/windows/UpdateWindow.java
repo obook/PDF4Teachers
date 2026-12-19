@@ -18,6 +18,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -112,6 +113,8 @@ public class UpdateWindow extends AlternativeWindow<VBox> {
             // Is pre, verify if the user has already the last non-pre release before propose it.
             // Else, we will propose the last non-pre release
             
+        }catch(FileNotFoundException e){ // HTTP 404: the tag is pushed but its release is still a draft
+            Log.d("No public release yet for " + parsedVersion);
         }catch(IOException e){
             Log.eNotified(e);
             error = true;
@@ -157,6 +160,7 @@ public class UpdateWindow extends AlternativeWindow<VBox> {
             }
             
             if(parsedLatestVersion.equals(Main.VERSION)){
+                if(parsedDescription == null) return false; // Only a draft is newer
                 // Up to date with the latest release -> let's propose the pre release
                 UpdateWindow.version = parsedVersion;
                 UpdateWindow.description = parsedDescription;
