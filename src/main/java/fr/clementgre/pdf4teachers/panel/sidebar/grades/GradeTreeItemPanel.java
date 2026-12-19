@@ -12,6 +12,7 @@ import fr.clementgre.pdf4teachers.interfaces.windows.language.TR;
 import fr.clementgre.pdf4teachers.utils.image.ImageUtils;
 import fr.clementgre.pdf4teachers.utils.panes.PaneUtils;
 import javafx.application.Platform;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
@@ -129,7 +130,16 @@ public class GradeTreeItemPanel extends HBox {
         
         getChildren().addAll(name, spacer, value, slash, total, newGrade);
         
-        
+        if(!outOfPanel){
+            InvalidationListener updateWeight = o -> {
+                getStyleClass().removeAll("grade-total", "grade-group");
+                if(treeItem.isRoot()) getStyleClass().add("grade-total");
+                else if(treeItem.hasSubGrade()) getStyleClass().add("grade-group");
+            };
+            treeItem.getChildren().addListener(updateWeight);
+            treeItem.parentProperty().addListener(updateWeight);
+            updateWeight.invalidated(null);
+        }
     }
     
     public void onSelected(){

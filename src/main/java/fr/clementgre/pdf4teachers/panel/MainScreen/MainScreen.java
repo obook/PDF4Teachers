@@ -178,7 +178,7 @@ public class MainScreen extends Pane {
         
         notSelectedShadow.setColor(Color.BLACK);
         selectedShadow.setSpread(.90);
-        selectedShadow.setColor(Color.web("#0078d7"));
+        selectedShadow.setColor(Color.web("#7463c9"));
         notSelectedShadow.radiusProperty().bind(Bindings.min(40, Bindings.divide(10, zoomProperty())));
         selectedShadow.radiusProperty().bind(Bindings.min(25, Bindings.divide(6, zoomProperty())));
         zoomProperty().addListener((observable, oldValue, newValue) -> {

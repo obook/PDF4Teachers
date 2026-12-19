@@ -146,9 +146,9 @@ public class StyleManager {
     
     public static String getHexAccentColor(){
         if(DEFAULT_STYLE == jfxtras.styles.jmetro.Style.DARK){
-            return "#484848";
+            return "#3b3d4a";
         }else{
-            return "#cccccc";
+            return "#e1dfea";
         }
     }
     

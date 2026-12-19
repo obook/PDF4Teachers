@@ -1,0 +1,60 @@
+@import "look.css";
+
+.root {
+    accent_color: #7463c9;
+    soft_accent_color: #5a4f9f;
+    background_color: #26272e;
+    tab_pane_background_color: #2d2e37;
+    icon_hover_color: #434657;
+    banner_color: #393b48;
+}
+.button, .toggle-button, .menu-button {
+    button_background_color: #3b3d4a;
+    menu_button_background_color: #3b3d4a;
+    background_pressed_color: #55586b;
+    border_hover_color: #6a6e86;
+}
+.list-view, .tree-view, .table-view {
+    list_view_background_color: #2d2e37;
+    tree_view_background_color: #2d2e37;
+    table_background_color: #2d2e37;
+    alternate_row_color: #31323c;
+    cell_hover_color: #3a3c49;
+    cell_selected_color: #4d438a;
+    cell_selected_hover_color: #584d9c;
+}
+.text-input, .combo-box-base, .choice-box {
+    text_input_background_color: #1f2026;
+    background_hover_color: #1f2026;
+    background_focused_color: #1f2026;
+    text_focused_color: white;
+    combo_box_background_color: #1f2026;
+    choice_box_background_color: #1f2026;
+    border_color: #4a4d5d;
+    border_hover_color: #7a7f99;
+}
+.scroll-bar {
+    track_color: #26272e;
+    thumb_color: #52566a;
+    inc_dec_button_color: #26272e;
+}
+
+/* The menu bar always loads this file, even in the light theme */
+.menu-bar.light-bar {
+    -fx-background-color: #f1f1f5;
+}
+.menu-bar.light-bar > .container > .menu-button > .label, .menu-bar.light-bar > .container > .menu-button > .label .label {
+    -fx-text-fill: #222222;
+}
+.menu-bar.light-bar > .container > .menu-button:hover, .menu-bar.light-bar > .container > .menu-button:showing {
+    -fx-background-color: #dcd8ec;
+}
+
+/* Sections of the Paint tab */
+.titled-pane {
+    title_background_color: #33343f;
+}
+.titled-pane > .title {
+    -fx-border-color: #26272e;
+    -fx-background-color: #33343f;
+}

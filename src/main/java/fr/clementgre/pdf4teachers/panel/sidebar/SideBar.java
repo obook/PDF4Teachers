@@ -311,7 +311,7 @@ public class SideBar extends TabPane {
     public void showDragSpace(){
         if(getTabs().isEmpty()){
             addToPane();
-            setStyle(STYLE + "-fx-background-color: #0078d7");
+            setStyle(STYLE + "-fx-background-color: accent_color");
             setWidthByEditingDivider(30);
             setMaxWidth(30);
         }else{

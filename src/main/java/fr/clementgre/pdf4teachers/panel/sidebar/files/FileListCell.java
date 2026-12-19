@@ -19,6 +19,7 @@ import javafx.application.Platform;
 import javafx.event.EventHandler;
 import javafx.event.WeakEventHandler;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -29,6 +30,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -41,6 +43,7 @@ public class FileListCell extends ListCell<File> {
     private final HBox nameBox;
     private final Label name;
     private final Label path;
+    private final Label status = new Label();
     
     private final ImageView check = new ImageView();
     private final ImageView checkLow = new ImageView();
@@ -66,9 +69,17 @@ public class FileListCell extends ListCell<File> {
         HBox.setMargin(toValidate, new Insets(0, 4, 0, 0));
         Tooltip.install(toValidate, PaneUtils.genToolTip(TR.tr("aiGrading.validate.filesTabTooltip")));
         
-        path.setStyle("-fx-font-size: 9;");
-        pane.getChildren().addAll(nameBox, path);
-        setStyle("-fx-padding: 2 15;");
+        path.setStyle("-fx-font-size: 10;");
+        path.getStyleClass().add("dim-label");
+        status.setMinWidth(Region.USE_PREF_SIZE);
+        status.setStyle("-fx-font-size: 12;");
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(name, Priority.ALWAYS);
+        HBox.setMargin(status, new Insets(0, 0, 0, 8));
+        nameBox.setAlignment(Pos.CENTER_LEFT);
+        setPrefWidth(0); // Long names are shortened, the tooltip shows them
+        setStyle("-fx-padding: 7 14;");
     }
     
     @Override
@@ -98,6 +109,8 @@ public class FileListCell extends ListCell<File> {
             name.setStyle("-fx-font-size: 13;");
             
             nameBox.getChildren().clear();
+            status.setText("");
+            status.getStyleClass().setAll("label", "dim-label");
             
             try{
                 Edition.EditionStats stats = Edition.getEditionStats(Edition.getEditFile(file));
@@ -105,7 +118,6 @@ public class FileListCell extends ListCell<File> {
                 
                 
                 if(stats == null){ // don't have edit file
-                    path.setText(path.getText() + " | " + TR.tr("document.status.noEdit"));
                     setTooltip(PaneUtils.genToolTip(TR.tr("document.status.noEdit")));
                     
                 }else{
@@ -124,8 +136,7 @@ public class FileListCell extends ListCell<File> {
                     
                     
                     if(stats.totalElements() == 0 && gradeInfo == null && assessmentName == null){ // Don't have elements
-                        path.setText(path.getText() + " | " + TR.tr("document.status.noEdit"));
-                        setTooltip(PaneUtils.genToolTip(TR.tr("document.status.noEdit")));
+                            setTooltip(PaneUtils.genToolTip(TR.tr("document.status.noEdit")));
         
                     }else{
                         String after = "";
@@ -134,15 +145,17 @@ public class FileListCell extends ListCell<File> {
                         
                         if(stats.totalElements() == 0){ // Don't have elements but have a grade scale OR assessment
                             
-                            path.setText(path.getText() + " | " + TR.tr("document.status.noEdit") + after);
                             setTooltip(PaneUtils.genToolTip(TR.tr("document.status.noEdit") + after +
                                     (assessmentName == null ? "" : "\n" + stats.skills() + " " + TR.tr("elements.name.skills")) +
                                     (gradeInfo == null ? "" : "\n" + stats.grades() + " " + TR.tr("elements.name.gradeScales")) ));
         
                         }else{ // Have at least one visible element
-                            name.setStyle("-fx-font-size: 12; -fx-font-weight: bold;");
+                            name.setStyle("-fx-font-size: 13; -fx-font-weight: bold;");
         
-                            path.setText(path.getText() + " | " + stats.totalElements() + " " + TR.tr("elements.name") + after);
+                            if(gradeInfo != null && stats.totalGradeValue() != -1){
+                                status.setText(gradeInfo);
+                                status.getStyleClass().remove("dim-label");
+                            }else if(gradeInfo == null) status.setText(stats.totalElements() + " " + TR.tr("elements.name").toLowerCase());
         
                             setTooltip(PaneUtils.genToolTip(stats.totalElements() + " " + TR.tr("elements.name") + after +
                                     (assessmentName == null ? "" : "\n" + skillsCount + " " + TR.tr("elements.name.skills")) +
@@ -173,10 +186,15 @@ public class FileListCell extends ListCell<File> {
                 }
                 
             }catch(Exception e){
-                path.setText(path.getText() + " | " + TR.tr("document.status.unableToCheckStatus"));
+                status.setText(TR.tr("document.status.unableToCheckStatus"));
                 setTooltip(PaneUtils.genWrappedToolTip(e.getMessage()));
             }
-            nameBox.getChildren().add(name);
+            nameBox.getChildren().addAll(name, status);
+            // The folder is only useful when the files come from several ones
+            boolean severalFolders = getListView().getItems().stream().map(File::getParentFile).distinct().limit(2).count() > 1;
+            if(severalFolders) pane.getChildren().setAll(nameBox, path);
+            else pane.getChildren().setAll(nameBox);
+            if(getTooltip() != null) getTooltip().setText(file.getName() + "\n" + path.getText() + "\n" + getTooltip().getText());
             setGraphic(pane);
             
             setOnMouseClicked(new WeakEventHandler<>(onClick));

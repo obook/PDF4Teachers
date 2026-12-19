@@ -37,6 +37,7 @@ public class IconButton extends Button {
         }else{
             PaneUtils.setHBoxPosition(this, 30, 30, 0);
         }
+        getStyleClass().add("icon-button");
         setGraphic(SVGPathIcons.generateImage(svgPath, "black", 0, size, ImageUtils.defaultDarkColorAdjust));
         
         setCursor(Cursor.HAND);

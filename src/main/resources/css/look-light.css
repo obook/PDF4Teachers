@@ -1,0 +1,49 @@
+@import "look.css";
+
+.root {
+    accent_color: #5b45b0;
+    soft_accent_color: #d5cdf1;
+    background_color: #f1f1f5;
+    tab_pane_background_color: #f1f1f5;
+    icon_hover_color: #dcd8ec;
+    banner_color: #e9e8f0;
+}
+.button, .toggle-button, .menu-button {
+    button_background_color: #dfdfe7;
+    menu_button_background_color: #dfdfe7;
+    background_pressed_color: #bcbccb;
+    border_hover_color: #9b98b3;
+}
+.list-view, .tree-view, .table-view {
+    list_view_background_color: white;
+    tree_view_background_color: white;
+    table_background_color: white;
+    alternate_row_color: #f7f7fa;
+    cell_hover_color: #eeecf6;
+    cell_selected_color: #d5cdf1;
+    cell_selected_hover_color: #c9bfed;
+}
+.text-input, .combo-box-base, .choice-box {
+    text_input_background_color: white;
+    background_hover_color: white;
+    background_focused_color: white;
+    text_focused_color: #111;
+    combo_box_background_color: white;
+    choice_box_background_color: white;
+    border_color: #c3c2d0;
+    border_hover_color: #8f8ca8;
+}
+.scroll-bar {
+    track_color: #f1f1f5;
+    thumb_color: #c0bfcd;
+    inc_dec_button_color: #f1f1f5;
+}
+
+/* Sections of the Paint tab */
+.titled-pane {
+    title_background_color: #e1dfea;
+}
+.titled-pane > .title {
+    -fx-border-color: #f1f1f5;
+    -fx-background-color: #e1dfea;
+}

@@ -37,7 +37,7 @@ import javafx.scene.control.SelectionMode;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -51,7 +51,7 @@ public class FileTab extends SideTab {
     
     public SortManager sortManager;
     private final VBox pane = new VBox();
-    private final GridPane options = new GridPane();
+    private final HBox options = new HBox(6);
     
     private final VBox info = new VBox();
     
@@ -89,7 +89,9 @@ public class FileTab extends SideTab {
             }
             
         }, null);
-        sortManager.setup(options, TR.tr("sorting.sortType.addDate"), TR.tr("sorting.sortType.addDate"), TR.tr("sorting.sortType.edit"), "\n", TR.tr("sorting.sortType.name"), TR.tr("sorting.sortType.folder"));
+        options.setAlignment(Pos.CENTER_LEFT);
+        options.setPadding(new Insets(6, 4, 6, 10));
+        sortManager.setupCompact(options, TR.tr("sorting.sortType.addDate"), TR.tr("sorting.sortType.addDate"), TR.tr("sorting.sortType.edit"), TR.tr("sorting.sortType.name"), TR.tr("sorting.sortType.folder"));
         
         // Info pane
         

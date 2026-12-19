@@ -5,12 +5,12 @@
 
 /* HEADER */
 .header, .buttonBoxContainer {
-    -fx-background-color: #212121;
+    -fx-background-color: #1f2026;
 }
 
 /* CONTENT */
 .rootPane {
-    -fx-background-color: #262626;
+    -fx-background-color: #26272e;
 }
 
 /* BUTTONS */

@@ -5,6 +5,7 @@
 
 package fr.clementgre.pdf4teachers.utils.sort;
 
+import fr.clementgre.pdf4teachers.interfaces.windows.language.TR;
 import fr.clementgre.pdf4teachers.utils.image.ImageUtils;
 import fr.clementgre.pdf4teachers.utils.style.StyleManager;
 import javafx.beans.property.BooleanProperty;
@@ -15,7 +16,10 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
 import java.util.HashMap;
@@ -25,7 +29,7 @@ public class SortManager {
     private final HashMap<Button, BooleanProperty> buttons = new HashMap<>();
     private final ObjectPropertyBase<Button> selectedButton = new SimpleObjectProperty<>();
     
-    public String selectedColor = "#0078d7";
+    public String selectedColor = "soft_accent_color";
     private final String BUTTON_STYLE = "-fx-padding: 0 5";
     
     private final SortEvent updateSort;
@@ -88,6 +92,31 @@ public class SortManager {
             newSelected.setStyle(BUTTON_STYLE + "; -fx-background-color: " + selectedColor + ";");
             updateSort.call(newSelected.getText(), buttons.get(newSelected).get());
         });
+    }
+    
+    /** Same as setup, in one row: a list of the sort types and a button for the order. */
+    public void setupCompact(HBox parent, String selectedButtonName, String... buttonsName){
+        setup(new GridPane(), selectedButtonName, buttonsName);
+        
+        ComboBox<String> types = new ComboBox<>();
+        types.getItems().addAll(buttonsName);
+        types.setValue(selectedButtonName);
+        types.setMaxWidth(Double.MAX_VALUE);
+        types.setOnAction(e -> buttons.keySet().stream().filter(button -> button.getText().equals(types.getValue())).forEach(selectedButton::set));
+        HBox.setHgrow(types, Priority.ALWAYS);
+        
+        Button order = new Button();
+        order.getStyleClass().add("icon-button");
+        Runnable updateArrow = () -> order.setGraphic(ImageUtils.buildImage(getClass().getResource(
+                buttons.get(selectedButton.get()).get() ? "/img/Sort/up.png" : "/img/Sort/down.png") + "", 0, 0, ImageUtils.defaultFullDarkColorAdjust));
+        updateArrow.run();
+        selectedButton.addListener(o -> updateArrow.run());
+        order.setOnAction(e -> {
+            selectedButton.get().fire(); // Reverses the order
+            updateArrow.run();
+        });
+        
+        parent.getChildren().addAll(new Label(TR.tr("sorting.sortBy")), types, order);
     }
     
     public void updateGraphics(){

@@ -1,0 +1,108 @@
+/*
+ * Trial look, loaded by base-dark.css and base-light.css.
+ * look-dark.css and look-light.css must set the same variables: after a theme change, both stay loaded.
+ * One accent (violet ink, as in French exercise books), flat tool buttons, rounded corners.
+ */
+
+/* Buttons */
+.button, .toggle-button, .menu-button {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.button:focused, .toggle-button:focused {
+    -fx-border-radius: 6, 6;
+}
+/* Icons alone: no box until the mouse is over */
+.icon-button, .icon-button:focused {
+    -fx-background-color: transparent;
+}
+.icon-button:hover {
+    -fx-background-color: icon_hover_color;
+    -fx-border-color: transparent;
+}
+.icon-button:selected {
+    -fx-background-color: accent_color;
+}
+
+/* Fields */
+.text-input {
+    -fx-background-radius: 5, 4;
+    -fx-background-insets: 0, 1;
+}
+.combo-box-base, .combo-box-base:focused {
+    -fx-background-radius: 5, 5, 4, 4;
+    -fx-background-insets: 0, 0, 1, 1;
+}
+.text-input:focused {
+    -fx-background-insets: 0, 2;
+}
+
+/* Lists: rounded rows, away from the edges */
+.list-view {
+    -fx-border-width: 0;
+}
+.list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-radius: 6;
+    -fx-background-insets: 1 4 1 4;
+}
+.list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:selected,
+.list-view.alternating-row-colors > .virtual-flow > .clipped-container > .sheet > .list-cell:selected {
+    -fx-background-insets: 1 4 1 4;
+}
+
+/* Scroll bars: a thin thumb, no arrows */
+.scroll-bar > .thumb {
+    -fx-background-radius: 4;
+    -fx-background-insets: 2;
+}
+
+/* Tabs: the selected one is underlined */
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 3 0;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent accent_color transparent;
+    -fx-border-width: 0 0 3 0;
+}
+
+/* Dialogs and menus */
+.dialog-pane > .button-bar > .container > .button-bar > .container > .button, .dialog-pane .button {
+    -fx-padding: 6 16 6 16;
+}
+.context-menu {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+/* The main action of a panel */
+.main-button {
+    -fx-background-color: accent_color;
+    -fx-text-fill: white;
+}
+.main-button:hover {
+    -fx-background-color: derive(accent_color, -12%);
+}
+
+/* Secondary information */
+.dim-label {
+    -fx-opacity: 0.65;
+}
+
+/* Grades: total, exercises, then questions */
+.grade-total .label, .grade-total Text {
+    -fx-font-size: 16;
+    -fx-font-weight: bold;
+}
+.grade-group .label, .grade-group Text {
+    -fx-font-weight: bold;
+}
+
+/* Copy to validate: an orange frame */
+.to-validate-banner {
+    -fx-background-color: #e67e00, banner_color;
+    -fx-background-radius: 8, 6;
+    -fx-background-insets: 0, 2;
+}

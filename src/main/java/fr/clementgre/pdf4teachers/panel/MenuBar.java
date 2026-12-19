@@ -42,6 +42,7 @@ import fr.clementgre.pdf4teachers.utils.style.Style;
 import fr.clementgre.pdf4teachers.utils.style.StyleManager;
 import fr.clementgre.pdf4teachers.utils.svg.SVGPathIcons;
 import javafx.application.Platform;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
@@ -501,6 +502,12 @@ public class MenuBar extends javafx.scene.control.MenuBar {
         // UI Style
         setStyle("");
         StyleManager.putStyle(this, Style.ACCENT);
+        InvalidationListener updateTheme = o -> {
+            getStyleClass().remove("light-bar");
+            if(!Main.settings.darkTheme.getValue()) getStyleClass().add("light-bar");
+        };
+        Main.settings.darkTheme.valueProperty().addListener(updateTheme);
+        updateTheme.invalidated(null);
         
         if(isSystemMenuBarSupported()){
             getMenus().addAll(file, edit, view, tools, help);

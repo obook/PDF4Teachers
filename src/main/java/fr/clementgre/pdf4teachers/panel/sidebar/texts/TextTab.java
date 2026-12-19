@@ -158,6 +158,7 @@ public class TextTab extends SideTab {
         deleteBtn.disableProperty().bind(Bindings.createBooleanBinding(() -> MainWindow.mainScreen.selectedProperty().get() == null || !(MainWindow.mainScreen.getSelected() instanceof TextElement), MainWindow.mainScreen.selectedProperty()));
 
         PaneUtils.setHBoxPosition(newBtn, -1, 30, 2.5);
+        newBtn.getStyleClass().add("main-button");
         newBtn.disableProperty().bind(MainWindow.mainScreen.statusProperty().isNotEqualTo(MainScreen.Status.OPEN));
 
         combosBox.getChildren().addAll(fontCombo, sizeSpinner);

@@ -53,6 +53,7 @@ public class IconToggleButton extends ToggleButton {
         if(tooltip != null) setTooltip(PaneUtils.genWrappedToolTip(tooltip));
         if(onAction != null) setOnAction(onAction);
     
+        getStyleClass().add("icon-button");
         setCursor(Cursor.HAND);
         updateIcon();
         selectedProperty().addListener(o -> updateIcon());
