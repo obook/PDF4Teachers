@@ -155,9 +155,25 @@ public class ExportWindow extends AlternativeWindow<VBox> {
         });
     }
     
+    /** The last folder chosen for these copies, else a new one next to them: never the folder of another class. */
+    static File defaultDirectory(File copiesDir, String lastCopiesDir, String lastDir, String newDirName){
+        if(!lastDir.isEmpty() && copiesDir.getAbsolutePath().equals(lastCopiesDir)) return new File(lastDir);
+        return new File(copiesDir, newDirName);
+    }
+    
     CheckBox onlyEdited;
     public void setupComplexPanel(){
         setSubHeaderText(TR.tr("exportWindow.multipleFiles.header"));
+        
+        File copiesDir = files.getFirst().getAbsoluteFile().getParentFile();
+        filePath.setText(defaultDirectory(copiesDir, MainWindow.userData.lastExportCopiesDir, MainWindow.userData.lastExportDir,
+                TR.tr("exportWindow.multipleFiles.defaultFolder")).getAbsolutePath());
+        
+        // Proposed once: the teacher may prefer no suffix
+        if(!MainWindow.userData.exportSuffixProposed){
+            MainWindow.userData.exportSuffixProposed = true;
+            if(MainWindow.userData.lastExportFileNameSuffix.isEmpty()) MainWindow.userData.lastExportFileNameSuffix = TR.tr("exportWindow.multipleFiles.defaultSuffix");
+        }
         
         HBox name = new HBox();
         
@@ -231,8 +247,12 @@ public class ExportWindow extends AlternativeWindow<VBox> {
         
         VBox.setMargin(onlyEdited, new Insets(0, 0, 5, 0));
         
-        export.setOnAction(event -> startExportation(new File(filePath.getText()), prefix.getText(), suffix.getText(), replaceInput.getText(), byInput.getText(), "",
-                imagesDPI.getValue(), onlyEdited.isSelected(), textElements.isSelected(), gradesElements.isSelected(), drawElements.isSelected(), skillElements.isSelected(), doNotIncludeOriginalContent.isSelected()));
+        export.setOnAction(event -> {
+            MainWindow.userData.lastExportCopiesDir = copiesDir.getAbsolutePath();
+            MainWindow.userData.lastExportDir = filePath.getText();
+            startExportation(new File(filePath.getText()), prefix.getText(), suffix.getText(), replaceInput.getText(), byInput.getText(), "",
+                    imagesDPI.getValue(), onlyEdited.isSelected(), textElements.isSelected(), gradesElements.isSelected(), drawElements.isSelected(), skillElements.isSelected(), doNotIncludeOriginalContent.isSelected());
+        });
         
         onlyEdited.selectedProperty().addListener((observable, oldValue, newValue) -> updateMultipleFilesTitle());
         updateMultipleFilesTitle();

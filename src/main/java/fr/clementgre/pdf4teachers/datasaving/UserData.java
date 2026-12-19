@@ -135,6 +135,12 @@ public class UserData {
     public String lastExportFileNamePrefix = "";
     @UserDataObject(path = "export.fields.fileNameSuffix")
     public String lastExportFileNameSuffix = "";
+    @UserDataObject(path = "export.fields.suffixProposed")
+    public boolean exportSuffixProposed;
+    @UserDataObject(path = "export.lastDir")
+    public String lastExportDir = "";
+    @UserDataObject(path = "export.lastCopiesDir")
+    public String lastExportCopiesDir = "";
     @UserDataObject(path = "export.fields.fileNameReplace")
     public String lastExportFileNameReplace = "";
     @UserDataObject(path = "export.fields.fileNameBy")
