@@ -26,4 +26,5 @@ public class VersionIds {
     public static final int RL_1_4_4_EDU_1 = 17;
     public static final int RL_1_4_4_EDU_2 = 18;
     public static final int RL_1_4_4_EDU_3 = 19;
+    public static final int RL_1_4_4_EDU_4 = 20;
 }

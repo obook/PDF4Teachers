@@ -108,9 +108,9 @@ processResources {
 def os = org.gradle.internal.os.OperatingSystem.current()
 def aarch64 = System.getProperty("os.arch") == "aarch64"
 
-version = "1.4.4-edu.3"
+version = "1.4.4-edu.4"
 // jpackage wants numbers only, and higher than the official 1.4.4 for an MSI to install over it
-def installerVersion = "1.4.7"
+def installerVersion = "1.4.8"
 description = "PDF students assessments editor"
 //frenchDescription="Éditeur de copies PDF"
 
