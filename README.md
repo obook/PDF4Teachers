@@ -96,7 +96,7 @@ the open copy. Once the teacher has checked one copy, the model proposes grades 
 have none, using it as the reference. The copy pages are sent to the address set in the settings. They must not show the
 student's name: pseudonymize the copies when scanning them.
 
-The grades stay proposed until the teacher clicks "Validate the grading" in the Grades tab. The CSV and PDF exports
+The grades stay proposed until the teacher clicks "Validate the copy" in the Grades tab. The CSV and PDF exports
 refuse copies not yet validated. A line on the first page says that the teacher used an AI; it can be deleted.
 
 - "By question" tab > "Consistency check": same answers or remarks graded differently.
