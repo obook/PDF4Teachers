@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Calls an OpenAI-compatible chat completions API. */
 public class AlbertClient {
@@ -49,11 +50,11 @@ public class AlbertClient {
         onRateLimit = listener;
     }
 
-    private TokenCount tokens = new TokenCount();
+    private Consumer<String> onAnswer = body -> {};
 
-    /** Adds the tokens of the next calls to this count. */
-    void setTokenCount(TokenCount tokens){
-        this.tokens = tokens;
+    /** Given the JSON of each successful call, from the calling thread. */
+    void setOnAnswer(Consumer<String> listener){
+        onAnswer = listener;
     }
 
     public String complete(String system, String user, List<byte[]> jpegPages) throws IOException, InterruptedException {
@@ -61,7 +62,7 @@ public class AlbertClient {
         try(HttpClient client = HttpClient.newHttpClient()){
             for(int retry = 0; ; retry++){
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                if(response.statusCode() == 200) tokens.addFrom(response.body());
+                if(response.statusCode() == 200) onAnswer.accept(response.body());
                 if(response.statusCode() != 429 || retry == RATE_LIMIT_RETRIES) return extractContent(response.statusCode(), response.body());
                 Duration wait = retryDelay(response.headers().firstValue("Retry-After").orElse(null));
                 onRateLimit.waiting(wait, retry + 1, RATE_LIMIT_RETRIES);

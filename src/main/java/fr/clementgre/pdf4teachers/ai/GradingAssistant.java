@@ -120,7 +120,8 @@ public class GradingAssistant {
             return new Graded(GradingResponse.parse(answer, totals, 0).withPositions(reading.positions()), reading);
         }, graded -> {
             int applied = apply(leaves, graded.response(), eraseFirst);
-            saveReading(copy, leaves, graded.reading(), graded.response().remarks());
+            saveReading(copy, leaves, graded.reading(), graded.response());
+            GradingReport.addUse();
             onApplied.accept(withTokens(TR.tr("aiGrading.done", applied), tokens));
         }, onError, onCancel);
     }
@@ -129,16 +130,18 @@ public class GradingAssistant {
     private record Graded(GradingResponse response, CopyReading reading){}
 
     /** The grades are already applied: a failure here is only logged. */
-    private static void saveReading(File copy, List<GradeTreeItem> leaves, CopyReading reading, Map<Integer, String> remarks){
+    private static void saveReading(File copy, List<GradeTreeItem> leaves, CopyReading reading, GradingResponse response){
         Map<String, CopyReadings.Entry> byPath = new HashMap<>();
         Set<Integer> ids = new HashSet<>(reading.texts().keySet());
         ids.addAll(reading.positions().keySet());
-        ids.addAll(remarks.keySet());
+        ids.addAll(response.remarks().keySet());
+        ids.addAll(response.grades().keySet());
         for(int id : ids){
-            String text = reading.texts().getOrDefault(id, ""), remark = remarks.getOrDefault(id, "");
+            String text = reading.texts().getOrDefault(id, ""), remark = response.remarks().getOrDefault(id, "");
+            double grade = response.grades().getOrDefault(id, Double.NaN);
             GradingResponse.Position position = reading.positions().get(id);
-            byPath.put(pathOf(leaves.get(id).getCore()), position == null ? new CopyReadings.Entry(text, -1, 0, 0, remark)
-                    : new CopyReadings.Entry(text, position.page(), position.y(), Double.isNaN(position.bottom()) ? position.y() + 0.05 : Math.max(position.y(), position.bottom()), remark));
+            byPath.put(pathOf(leaves.get(id).getCore()), position == null ? new CopyReadings.Entry(text, -1, 0, 0, remark, grade)
+                    : new CopyReadings.Entry(text, position.page(), position.y(), Double.isNaN(position.bottom()) ? position.y() + 0.05 : Math.max(position.y(), position.bottom()), remark, grade));
         }
         try{
             CopyReadings.save(CopyReadings.fileFor(copy), byPath);
@@ -215,7 +218,10 @@ public class GradingAssistant {
         String key = System.getenv("PDF4TEACHERS_AI_KEY");
         if(key == null || key.isBlank()) key = ((SecretSetting) Main.settings.aiKey).getSecret();
         AlbertClient client = new AlbertClient(Main.settings.aiUrl.getValue(), model, key);
-        client.setTokenCount(tokens);
+        client.setOnAnswer(body -> {
+            tokens.addFrom(body);
+            GradingReport.addCall(body);
+        });
         return client;
     }
 

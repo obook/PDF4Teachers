@@ -65,7 +65,7 @@ public class GradingConsistency {
         for(File file : MainWindow.filesTab.getOpenedFiles()){
             if(!folder.equals(file.getParentFile())) continue;
             Map<String, CopyReadings.Entry> readings = CopyReadings.load(CopyReadings.fileFor(file));
-            if(readings.isEmpty()) continue; // Not graded by the AI
+            if(readings.isEmpty()) continue; // No grading help on this copy
             try{
                 copies.add(new Copy(file.getName(), grades(file), readings));
             }catch(Exception e){
