@@ -100,6 +100,7 @@ public class GradeTab extends SideTab {
         Label text = new Label(TR.tr("aiGrading.validate.banner"));
         text.setWrapText(true);
         text.setMinHeight(Region.USE_PREF_SIZE); // Otherwise the tree view below squeezes it to one truncated line
+        text.setStyle("-fx-text-fill: #222222;"); // The background stays light in the dark theme too
         Button validate = new Button(TR.tr("aiGrading.validate.button"));
         validate.setOnAction(e -> GradeValidation.validateOpenCopy());
         VBox banner = new VBox(5, text, validate);
