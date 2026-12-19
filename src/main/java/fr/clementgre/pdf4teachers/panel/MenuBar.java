@@ -7,6 +7,7 @@ package fr.clementgre.pdf4teachers.panel;
 
 import de.jangassen.MenuToolkit;
 import fr.clementgre.pdf4teachers.Main;
+import fr.clementgre.pdf4teachers.ai.GradingReport;
 import fr.clementgre.pdf4teachers.components.menus.EmptyMenu;
 import fr.clementgre.pdf4teachers.components.menus.NodeMenu;
 import fr.clementgre.pdf4teachers.components.menus.NodeMenuItem;
@@ -183,6 +184,8 @@ public class MenuBar extends javafx.scene.control.MenuBar {
     private final MenuItem tools7ExportImportEdition4ImportGrades = createMenuItem(TR.tr("menuBar.tools.importGradeScale"), null, null,
             TR.tr("menuBar.tools.importGradeScale.tooltip"), true, false, false);
     
+    private final MenuItem tools9AiReport = createMenuItem(TR.tr("menuBar.tools.aiReport"), SVGPathIcons.STATS, null,
+            TR.tr("menuBar.tools.aiReport.tooltip"));
     private final Menu tools8Debug = createSubMenu(TR.tr("menuBar.tools.debug"), SVGPathIcons.COMMAND_PROMPT,
             TR.tr("menuBar.tools.debug.tooltip"), false);
     
@@ -248,7 +251,8 @@ public class MenuBar extends javafx.scene.control.MenuBar {
         
         tools.getItems().addAll(tools1Convert, /*tools2QRCode,*/ tools3AddPages, tools4PdfTools,
                 new SeparatorMenuItem(), tools5DeleteAllEdits, tools6SameNameEditions, tools7ExportImportEdition,
-                new SeparatorMenuItem(), tools8Debug);
+                new SeparatorMenuItem(), tools9AiReport, tools8Debug);
+        tools9AiReport.visibleProperty().bind(Main.settings.aiEnabled.valueProperty());
         
         ////////// HELP //////////
         
@@ -467,6 +471,7 @@ public class MenuBar extends javafx.scene.control.MenuBar {
         tools7ExportImportEdition3ImportAll.setOnAction((e) -> EditionExporter.showImportDialog(false));
         tools7ExportImportEdition4ImportGrades.setOnAction((e) -> EditionExporter.showImportDialog(true));
         
+        tools9AiReport.setOnAction(e -> GradingReport.show());
         tools8Debug1OpenConsole.setOnAction((e) -> new LogWindow());
         tools8Debug2OpenAppFolder.setOnAction((e) -> PlatformUtils.openFile(Main.dataFolder));
         tools8Debug3OpenEditionFile.setOnAction((e) -> {

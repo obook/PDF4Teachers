@@ -92,14 +92,17 @@ changes made with PDF tools). You can export the edited document as a new PDF fi
 ## Assisted grading
 
 Off by default, enabled in the settings. An OpenAI-compatible model proposes the grades, remarks and appreciation of
-the open copy. Once the teacher has checked one copy, the model grades the copies of the same folder that have no
-grades, using it as the reference. The copy pages are sent to the address set in the settings. They must not show the
+the open copy. Once the teacher has checked one copy, the model proposes grades for the copies of the same folder that
+have none, using it as the reference. The copy pages are sent to the address set in the settings. They must not show the
 student's name: pseudonymize the copies when scanning them.
 
-The model's grades stay proposed until the teacher clicks "Validate the grading" in the Grades tab. The CSV and PDF
-exports refuse copies not yet validated. A line at the bottom of the first page, which the teacher can delete, says that
-an AI took part. The app shows the number of tokens used by each copy and each batch. In the "By question" tab, the
-consistency check lists the same answer or remark graded differently from one copy to another. Data protection notes for school heads and data protection officers:
+The grades stay proposed until the teacher clicks "Validate the grading" in the Grades tab. The CSV and PDF exports
+refuse copies not yet validated. A line on the first page says that the teacher used an AI; it can be deleted.
+
+- "By question" tab > "Consistency check": same answers or remarks graded differently.
+- Tools > "Grading help report": copies, final marks, tokens and footprint (given by Albert).
+
+Data protection notes for school heads and data protection officers:
 [French](https://raw.githubusercontent.com/obook/PDF4Teachers/master/docs/rgpd/rgpd-fr.pdf), [English](https://raw.githubusercontent.com/obook/PDF4Teachers/master/docs/rgpd/rgpd-en.pdf).
 
 We recommend [llm-proxy](https://codeberg.org/jbousquie/llm-proxy) in front of Albert, the French state AI service:

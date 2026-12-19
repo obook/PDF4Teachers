@@ -55,6 +55,23 @@ public class UserData {
     public String aiAnswerKeyPath = "";
     @UserDataObject(path = "ai.instructionsPath")
     public String aiInstructionsPath = "";
+    // Totals of the AI calls, shown by GradingReport
+    @UserDataObject(path = "ai.totals.since")
+    public String aiSince = "";
+    @UserDataObject(path = "ai.totals.uses")
+    public long aiUses;
+    @UserDataObject(path = "ai.totals.calls")
+    public long aiCalls;
+    @UserDataObject(path = "ai.totals.measuredCalls")
+    public long aiMeasuredCalls;
+    @UserDataObject(path = "ai.totals.tokensSent")
+    public long aiTokensSent;
+    @UserDataObject(path = "ai.totals.tokensProduced")
+    public long aiTokensProduced;
+    @UserDataObject(path = "ai.totals.kWh")
+    public double aiKWh;
+    @UserDataObject(path = "ai.totals.kgCO2eq")
+    public double aiKgCO2;
     
     @UserDataObject(path = "mainScreen.multiPagesMode")
     public boolean multiPagesMode;

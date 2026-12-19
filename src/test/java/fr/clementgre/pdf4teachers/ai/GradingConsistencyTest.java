@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GradingConsistencyTest {
 
     private static Copy copy(String name, String path, Double grade, String answer, String remark){
-        return new Copy(name, grade == null ? Map.of() : Map.of(path, grade), Map.of(path, new Entry(answer, 0, 0, 0, remark)));
+        return new Copy(name, grade == null ? Map.of() : Map.of(path, grade), Map.of(path, new Entry(answer, 0, 0, 0, remark, Double.NaN)));
     }
 
     @Test

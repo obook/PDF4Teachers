@@ -17,8 +17,8 @@ import java.util.TreeMap;
 /** What was read on a copy, by grade scale line path, kept in a file next to the copy's edit file. */
 public final class CopyReadings {
 
-    /** page is -1 when the position is unknown; top and bottom are fractions of the page height; remark is the AI's. */
-    public record Entry(String text, int page, double top, double bottom, String remark) {}
+    /** page is -1 when the position is unknown; top and bottom are fractions of the page height; remark and grade (NaN if none) are the AI's. */
+    public record Entry(String text, int page, double top, double bottom, String remark, double grade) {}
 
     private CopyReadings(){}
 
@@ -35,6 +35,7 @@ public final class CopyReadings {
             item.put("haut", e.top());
             item.put("bas", e.bottom());
             item.put("remarque", e.remark());
+            if(!Double.isNaN(e.grade())) item.put("note", e.grade());
             data.put(path, item);
         });
         DumperOptions options = new DumperOptions();
@@ -53,7 +54,8 @@ public final class CopyReadings {
                 if(!(item.getValue() instanceof Map<?, ?> v)) continue;
                 result.put(String.valueOf(item.getKey()), new Entry(String.valueOf(v.get("texte")),
                         ((Number) v.get("page")).intValue(), ((Number) v.get("haut")).doubleValue(), ((Number) v.get("bas")).doubleValue(),
-                        v.get("remarque") == null ? "" : v.get("remarque").toString())); // Absent from the files of 1.4.4-edu.3
+                        v.get("remarque") == null ? "" : v.get("remarque").toString(), // Absent from the files of 1.4.4-edu.3, as the grade
+                        v.get("note") instanceof Number grade ? grade.doubleValue() : Double.NaN));
             }
         }catch(IOException | RuntimeException e){
             result.clear();

@@ -27,7 +27,7 @@ class AlbertClientTest {
         try{
             AlbertClient client = new AlbertClient("http://127.0.0.1:" + server.getAddress().getPort() + "/v1", "m", "");
             TokenCount tokens = new TokenCount();
-            client.setTokenCount(tokens);
+            client.setOnAnswer(tokens::addFrom);
             List<String> waits = new java.util.ArrayList<>();
             client.setOnRateLimit((wait, retry, retries) -> waits.add(wait.toSeconds() + " " + retry + "/" + retries));
             assertEquals("ok", client.complete("s", "u", List.of()));
